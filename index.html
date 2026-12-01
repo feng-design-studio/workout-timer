@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="運動計時器">
+<meta name="theme-color" content="#ff5530">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+<title>運動計時器</title>
+</head>
+<body>
+<div id="app">
+  <nav class="tabs" id="tabs">
+    <div class="brand">運動計時器</div>
+    <button data-tab="interval" class="active">
+      <svg viewBox="0 0 24 24"><path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2.5 1.5-4 2.5-5 .3 1.6 1 2.6 2 3 0-3-1-6 .5-9z"/></svg>
+      <span>間歇訓練</span>
+    </button>
+    <button data-tab="stopwatch">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="7"/><path d="M12 14v-4M10 3h4M12 3v4M18 8l1.5-1.5"/></svg>
+      <span>碼錶</span>
+    </button>
+    <button data-tab="countdown">
+      <svg viewBox="0 0 24 24"><path d="M7 3h10M7 21h10M8 3v2a4 4 0 0 0 1.5 3.1L12 10l2.5-1.9A4 4 0 0 0 16 5V3M8 21v-2a4 4 0 0 1 1.5-3.1L12 14l2.5 1.9A4 4 0 0 1 16 19v2"/></svg>
+      <span>倒數計時</span>
+    </button>
+    <button data-tab="settings">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>
+      <span>設定</span>
+    </button>
+  </nav>
+
+  <main>
+    <!-- 間歇訓練 -->
+    <section id="tab-interval" class="tab active">
+      <header class="bar">
+        <h1>間歇訓練</h1>
+        <button id="add-workout" class="icon-btn" aria-label="新增訓練">
+          <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </header>
+      <div id="install-tip" class="tip hidden">
+        <div>
+          <b>加入主畫面，像 App 一樣使用</b>
+          <p>在 Safari 點下方的「分享」按鈕 <span class="share-ico">⎋</span>，選「加入主畫面」。</p>
+        </div>
+        <button id="tip-close" class="tip-close" aria-label="關閉">✕</button>
+      </div>
+      <div id="workout-list" class="cards"></div>
+    </section>
+
+    <!-- 碼錶 -->
+    <section id="tab-stopwatch" class="tab">
+      <header class="bar"><h1>碼錶</h1></header>
+      <div class="sw">
+        <div class="sw-main">
+          <div id="sw-time" class="sw-time">00:00.00</div>
+          <div class="sw-buttons">
+            <button id="sw-left" class="round gray">計圈</button>
+            <button id="sw-right" class="round green">開始</button>
+          </div>
+        </div>
+        <ol id="sw-laps" class="laps"></ol>
+      </div>
+    </section>
+
+    <!-- 倒數計時 -->
+    <section id="tab-countdown" class="tab">
+      <header class="bar"><h1>倒數計時</h1></header>
+      <div class="cd">
+        <div class="pickers">
+          <label><select id="cd-h" aria-label="小時"></select><span>小時</span></label>
+          <label><select id="cd-m" aria-label="分"></select><span>分</span></label>
+          <label><select id="cd-s" aria-label="秒"></select><span>秒</span></label>
+        </div>
+        <div class="chips" id="cd-chips"></div>
+        <button id="cd-start" class="primary big">
+          <svg viewBox="0 0 24 24" class="fill"><path d="M8 5v14l11-7z"/></svg> 開始
+        </button>
+      </div>
+    </section>
+
+    <!-- 設定 -->
+    <section id="tab-settings" class="tab">
+      <header class="bar"><h1>設定</h1></header>
+      <div class="settings">
+        <div class="group-title">提示</div>
+        <div class="group">
+          <label class="row"><span>提示音效</span><input type="checkbox" class="switch" data-key="sound"></label>
+          <label class="row"><span>最後 3 秒倒數嗶聲</span><input type="checkbox" class="switch" data-key="beeps"></label>
+          <label class="row"><span>語音提示</span><input type="checkbox" class="switch" data-key="voice"></label>
+          <label class="row"><span>震動（僅 Android 支援）</span><input type="checkbox" class="switch" data-key="haptics"></label>
+          <button class="row link" id="test-sound">試聽提示</button>
+        </div>
+        <div class="group-title">計時</div>
+        <div class="group">
+          <label class="row"><span>計時中保持螢幕開啟</span><input type="checkbox" class="switch" data-key="keepAwake"></label>
+        </div>
+        <p class="footnote">網頁版在鎖定畫面或切到其他 App 時無法提醒。訓練時請讓畫面停在這裡（會自動保持螢幕開啟）。回來時時間仍然準確。</p>
+        <div class="group-title">安裝</div>
+        <div class="group">
+          <div class="row multiline">在 iPhone／iPad 的 Safari 點「分享」→「加入主畫面」，之後就能從主畫面全螢幕開啟，沒有網路也能用。</div>
+        </div>
+        <div class="group">
+          <button class="row link danger" id="restore">還原預設訓練</button>
+        </div>
+        <p class="footnote center">運動計時器 網頁版 1.0</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- 編輯訓練 -->
+<div id="editor" class="sheet hidden">
+  <div class="sheet-box">
+    <div class="sheet-head">
+      <button id="ed-cancel" class="text-btn">取消</button>
+      <b id="ed-title">訓練</b>
+      <button id="ed-save" class="text-btn bold">儲存</button>
+    </div>
+    <div class="sheet-body">
+      <div class="group-title">名稱</div>
+      <div class="group"><input id="ed-name" class="row input" maxlength="30" placeholder="訓練名稱"></div>
+      <div class="group-title">時間</div>
+      <div class="group" id="ed-time"></div>
+      <div class="group-title">重複</div>
+      <div class="group" id="ed-repeat"></div>
+      <div class="group-title">結束</div>
+      <div class="group" id="ed-end"></div>
+      <div class="group-title">預覽</div>
+      <div class="group">
+        <div class="row"><div id="ed-strip" class="strip"></div></div>
+        <div class="row"><span>總時間</span><b id="ed-total" class="num"></b></div>
+      </div>
+      <div class="group" id="ed-extra">
+        <button class="row link" id="ed-dup">複製這個訓練</button>
+        <button class="row link danger" id="ed-del">刪除這個訓練</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 計時畫面 -->
+<div id="run" class="run hidden">
+  <div class="run-head">
+    <button id="run-close" class="circle-btn" aria-label="關閉">
+      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+    <div id="run-name" class="run-name"></div>
+    <span class="circle-btn ghost"></span>
+  </div>
+  <div class="run-body">
+    <div class="ring-wrap">
+      <svg viewBox="0 0 200 200" class="ring">
+        <circle cx="100" cy="100" r="88" class="ring-bg"/>
+        <circle id="ring-fg" cx="100" cy="100" r="88" class="ring-fg"/>
+      </svg>
+      <div class="ring-center">
+        <div id="run-phase" class="run-phase"></div>
+        <div id="run-time" class="run-time">0:00</div>
+        <div id="run-paused" class="run-paused hidden">已暫停</div>
+      </div>
+    </div>
+    <div class="run-side">
+      <div id="run-info" class="run-info">
+        <div class="stats">
+          <div class="stat" id="stat-round"><small>回合</small><b></b></div>
+          <div class="stat" id="stat-set"><small>組</small><b></b></div>
+          <div class="stat" id="stat-total"><small>總剩餘</small><b></b></div>
+        </div>
+        <div class="total-bar"><div id="total-fill"></div></div>
+        <div id="run-next" class="run-next"></div>
+      </div>
+      <div id="run-summary" class="run-next hidden"></div>
+      <div id="run-controls" class="run-controls">
+        <button id="run-back" class="ctl" aria-label="上一段"><svg viewBox="0 0 24 24" class="fill"><path d="M6 5h2v14H6zM9.5 12 19 5v14z"/></svg></button>
+        <button id="run-toggle" class="ctl main" aria-label="暫停"><svg viewBox="0 0 24 24" class="fill"><path id="toggle-path" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+        <button id="run-fwd" class="ctl" aria-label="下一段"><svg viewBox="0 0 24 24" class="fill"><path d="M16 5h2v14h-2zM5 5l9.5 7L5 19z"/></svg></button>
+      </div>
+      <div id="run-done" class="run-done hidden">
+        <button id="run-again" class="pill">再來一次</button>
+        <button id="run-finish" class="pill white">完成</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 對話框 -->
+<div id="dialog" class="dialog hidden">
+  <div class="dialog-box">
+    <h3 id="dlg-title"></h3>
+    <p id="dlg-msg"></p>
+    <div id="dlg-buttons" class="dlg-buttons"></div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
