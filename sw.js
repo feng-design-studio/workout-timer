@@ -1,5 +1,5 @@
 // 離線快取：有網路用最新版，沒網路用快取
-const CACHE = 'workout-timer-v3';
+const CACHE = 'workout-timer-v4';
 const ASSETS = [
   './',
   'index.html',
@@ -9,6 +9,7 @@ const ASSETS = [
   'icons/icon-192.png',
   'icons/icon-512.png',
   'icons/apple-touch-icon.png',
+  'icons/icon.svg',
 ];
 
 self.addEventListener('install', (e) => {
