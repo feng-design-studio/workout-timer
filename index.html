@@ -7,52 +7,63 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="運動計時器">
-<meta name="theme-color" content="#ff5530">
+<meta name="theme-color" content="#1C1C1A">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
 <link rel="stylesheet" href="style.css">
 <title>運動計時器</title>
 </head>
 <body>
 <div id="app">
-  <nav class="tabs" id="tabs">
+  <nav class="tabs" id="tabs" aria-label="分頁">
     <div class="brand">運動計時器</div>
-    <button data-tab="interval" class="active">
-      <svg viewBox="0 0 24 24"><path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2.5 1.5-4 2.5-5 .3 1.6 1 2.6 2 3 0-3-1-6 .5-9z"/></svg>
-      <span>間歇訓練</span>
+    <button data-tab="train" class="active">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2.5 1.5-4 2.5-5 .3 1.6 1 2.6 2 3 0-3-1-6 .5-9z"/></svg>
+      <span>訓練</span>
     </button>
     <button data-tab="stopwatch">
-      <svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="7"/><path d="M12 14v-4M10 3h4M12 3v4M18 8l1.5-1.5"/></svg>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="14" r="7"/><path d="M12 14v-4M10 3h4M12 3v4M18 8l1.5-1.5"/></svg>
       <span>碼錶</span>
     </button>
     <button data-tab="countdown">
-      <svg viewBox="0 0 24 24"><path d="M7 3h10M7 21h10M8 3v2a4 4 0 0 0 1.5 3.1L12 10l2.5-1.9A4 4 0 0 0 16 5V3M8 21v-2a4 4 0 0 1 1.5-3.1L12 14l2.5 1.9A4 4 0 0 1 16 19v2"/></svg>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 3h10M7 21h10M8 3v2a4 4 0 0 0 1.5 3.1L12 10l2.5-1.9A4 4 0 0 0 16 5V3M8 21v-2a4 4 0 0 1 1.5-3.1L12 14l2.5 1.9A4 4 0 0 1 16 19v2"/></svg>
       <span>倒數計時</span>
     </button>
     <button data-tab="settings">
-      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>
       <span>設定</span>
     </button>
   </nav>
 
   <main>
-    <!-- 間歇訓練 -->
-    <section id="tab-interval" class="tab active">
+    <!-- 訓練：組合／動作 -->
+    <section id="tab-train" class="tab active">
       <header class="bar">
-        <h1>間歇訓練</h1>
-        <button id="add-workout" class="icon-btn" aria-label="新增訓練">
-          <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        <h1>訓練</h1>
+        <button id="add-btn" class="icon-btn" aria-label="新增訓練組合">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
         </button>
       </header>
+      <div class="segmented" id="seg" role="tablist" aria-label="切換列表">
+        <button role="tab" data-seg="combos" aria-selected="true" class="on">訓練組合</button>
+        <button role="tab" data-seg="exercises" aria-selected="false">動作</button>
+      </div>
       <div id="install-tip" class="tip hidden">
         <div>
           <b>加入主畫面，像 App 一樣使用</b>
-          <p>在 Safari 點下方的「分享」按鈕 <span class="share-ico">⎋</span>，選「加入主畫面」。</p>
+          <p>在 Safari 點「分享」按鈕，選「加入主畫面」。</p>
         </div>
-        <button id="tip-close" class="tip-close" aria-label="關閉">✕</button>
+        <button id="tip-close" class="tip-close" aria-label="關閉提示">✕</button>
       </div>
-      <div id="workout-list" class="cards"></div>
+      <div id="combo-list" class="cards"></div>
+      <div id="exercise-pane" class="hidden">
+        <p class="seg-hint">每個動作是一份「單組訓練菜單」：運動秒數、休息秒數、回合數。設定好之後，就能拿去組合成訓練。</p>
+        <div id="exercise-list" class="group"></div>
+        <button id="ex-add" class="dashed-btn">＋ 新增動作</button>
+      </div>
     </section>
 
     <!-- 碼錶 -->
@@ -60,10 +71,10 @@
       <header class="bar"><h1>碼錶</h1></header>
       <div class="sw">
         <div class="sw-main">
-          <div id="sw-time" class="sw-time">00:00.00</div>
+          <div id="sw-time" class="sw-time num">00:00.00</div>
           <div class="sw-buttons">
             <button id="sw-left" class="round gray">計圈</button>
-            <button id="sw-right" class="round green">開始</button>
+            <button id="sw-right" class="round go">開始</button>
           </div>
         </div>
         <ol id="sw-laps" class="laps"></ol>
@@ -81,7 +92,7 @@
         </div>
         <div class="chips" id="cd-chips"></div>
         <button id="cd-start" class="primary big">
-          <svg viewBox="0 0 24 24" class="fill"><path d="M8 5v14l11-7z"/></svg> 開始
+          <svg aria-hidden="true" viewBox="0 0 24 24" class="fill"><path d="M8 5v14l11-7z"/></svg> 開始
         </button>
       </div>
     </section>
@@ -108,39 +119,89 @@
           <div class="row multiline">在 iPhone／iPad 的 Safari 點「分享」→「加入主畫面」，之後就能從主畫面全螢幕開啟，沒有網路也能用。</div>
         </div>
         <div class="group">
-          <button class="row link danger" id="restore">還原預設訓練</button>
+          <button class="row link danger" id="restore">還原預設動作與訓練組合</button>
         </div>
-        <p class="footnote center">運動計時器 網頁版 1.0</p>
+        <p class="footnote center">運動計時器 網頁版 2.0</p>
       </div>
     </section>
   </main>
 </div>
 
-<!-- 編輯訓練 -->
-<div id="editor" class="sheet hidden">
+<!-- 編輯訓練組合 -->
+<div id="combo-editor" class="sheet hidden" role="dialog" aria-modal="true" aria-labelledby="ce-title">
   <div class="sheet-box">
     <div class="sheet-head">
-      <button id="ed-cancel" class="text-btn">取消</button>
-      <b id="ed-title">訓練</b>
-      <button id="ed-save" class="text-btn bold">儲存</button>
+      <button id="ce-cancel" class="text-btn">取消</button>
+      <b id="ce-title">編輯訓練組合</b>
+      <button id="ce-save" class="text-btn bold">儲存</button>
     </div>
     <div class="sheet-body">
-      <div class="group-title">名稱</div>
-      <div class="group"><input id="ed-name" class="row input" maxlength="30" placeholder="訓練名稱"></div>
-      <div class="group-title">時間</div>
-      <div class="group" id="ed-time"></div>
-      <div class="group-title">重複</div>
-      <div class="group" id="ed-repeat"></div>
-      <div class="group-title">結束</div>
-      <div class="group" id="ed-end"></div>
+      <label class="group-title" for="ce-name">組合名稱</label>
+      <div class="group"><input id="ce-name" class="row input" maxlength="30" placeholder="例如：全身燃脂"></div>
+      <div class="group-title split"><span>動作（依順序執行）</span><span>按住 ≡ 拖曳排序</span></div>
+      <div class="group">
+        <div id="ce-blocks"></div>
+        <button class="row link bold" id="ce-add">＋ 加入動作</button>
+      </div>
+      <div class="group-title">休息與重複</div>
+      <div class="group" id="ce-settings"></div>
+      <p class="footnote">「換動作休息」關閉時，照每個動作自己的休息時間。整組重複 2 次以上會多出「組間休息」。</p>
       <div class="group-title">預覽</div>
       <div class="group">
-        <div class="row"><div id="ed-strip" class="strip"></div></div>
-        <div class="row"><span>總時間</span><b id="ed-total" class="num"></b></div>
+        <div class="row"><div id="ce-strip" class="strip labeled"></div></div>
+        <div class="row"><span id="ce-count" class="muted"></span><b id="ce-total" class="num"></b></div>
       </div>
-      <div class="group" id="ed-extra">
-        <button class="row link" id="ed-dup">複製這個訓練</button>
-        <button class="row link danger" id="ed-del">刪除這個訓練</button>
+      <div class="group" id="ce-extra">
+        <button class="row link" id="ce-dup">複製這個組合</button>
+        <button class="row link danger" id="ce-del">刪除這個組合</button>
+      </div>
+    </div>
+    <div class="sheet-foot">
+      <button id="ce-start" class="primary big">
+        <svg aria-hidden="true" viewBox="0 0 24 24" class="fill"><path d="M8 5v14l11-7z"/></svg> 儲存並開始
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- 加入動作 -->
+<div id="picker" class="sheet hidden stack1" role="dialog" aria-modal="true" aria-labelledby="pk-title">
+  <div class="sheet-box">
+    <div class="sheet-head">
+      <span class="text-btn ghost" aria-hidden="true">完成</span>
+      <b id="pk-title">加入動作</b>
+      <button id="pk-done" class="text-btn bold">完成</button>
+    </div>
+    <div class="sheet-body">
+      <p class="footnote">點一下就加到組合最後面，同一個動作可以加入多次。</p>
+      <div class="group" id="pk-list"></div>
+      <button id="pk-new" class="dashed-btn">＋ 建立新動作（建立後自動加入）</button>
+    </div>
+  </div>
+</div>
+
+<!-- 編輯動作 -->
+<div id="exercise-editor" class="sheet hidden stack2" role="dialog" aria-modal="true" aria-labelledby="xe-title">
+  <div class="sheet-box">
+    <div class="sheet-head">
+      <button id="xe-cancel" class="text-btn">取消</button>
+      <b id="xe-title">編輯動作</b>
+      <button id="xe-save" class="text-btn bold">儲存</button>
+    </div>
+    <div class="sheet-body">
+      <label class="group-title" for="xe-name">動作名稱</label>
+      <div class="group"><input id="xe-name" class="row input" maxlength="20" placeholder="例如：波比跳"></div>
+      <div class="group-title">設定</div>
+      <div class="group" id="xe-fields"></div>
+      <p class="footnote">按住 ＋／− 可以連續調整：1 分鐘以內每次 5 秒，超過 1 分鐘每次 15 秒。</p>
+      <div class="group-title">預覽</div>
+      <div class="group">
+        <div class="row"><div id="xe-strip" class="strip tall"></div></div>
+        <div class="row"><span id="xe-formula" class="muted"></span><b id="xe-total" class="num"></b></div>
+      </div>
+      <p id="xe-usage" class="note hidden"></p>
+      <div class="group" id="xe-extra">
+        <button class="row link danger" id="xe-del">刪除這個動作</button>
       </div>
     </div>
   </div>
@@ -149,50 +210,60 @@
 <!-- 計時畫面 -->
 <div id="run" class="run hidden">
   <div class="run-head">
-    <button id="run-close" class="circle-btn" aria-label="關閉">
-      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    <button id="run-close" class="circle-btn" aria-label="結束訓練">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
     </button>
     <div id="run-name" class="run-name"></div>
-    <span class="circle-btn ghost"></span>
+    <span class="circle-btn ghost" aria-hidden="true"></span>
   </div>
+  <div id="run-seq" class="run-seq" aria-label="動作順序"></div>
   <div class="run-body">
     <div class="ring-wrap">
-      <svg viewBox="0 0 200 200" class="ring">
+      <svg viewBox="0 0 200 200" class="ring" aria-hidden="true">
         <circle cx="100" cy="100" r="88" class="ring-bg"/>
         <circle id="ring-fg" cx="100" cy="100" r="88" class="ring-fg"/>
       </svg>
       <div class="ring-center">
-        <div id="run-phase" class="run-phase"></div>
-        <div id="run-time" class="run-time">0:00</div>
-        <div id="run-paused" class="run-paused hidden">已暫停</div>
+        <div id="run-title" class="run-title"></div>
+        <div id="run-time" class="run-time num">0:00</div>
+        <div id="run-sub" class="run-sub"></div>
       </div>
     </div>
     <div class="run-side">
+      <div id="next-card" class="next-card hidden">
+        <span id="nc-num" class="nc-num"></span>
+        <div>
+          <div class="nc-label">下一個動作</div>
+          <div id="nc-name" class="nc-name"></div>
+          <div id="nc-sum" class="nc-sum"></div>
+        </div>
+      </div>
       <div id="run-info" class="run-info">
         <div class="stats">
-          <div class="stat" id="stat-round"><small>回合</small><b></b></div>
-          <div class="stat" id="stat-set"><small>組</small><b></b></div>
-          <div class="stat" id="stat-total"><small>總剩餘</small><b></b></div>
+          <div class="stat" id="stat-block"><small>動作</small><b class="num"></b></div>
+          <div class="stat" id="stat-round"><small>回合</small><b class="num"></b></div>
+          <div class="stat" id="stat-set"><small>組</small><b class="num"></b></div>
+          <div class="stat" id="stat-total"><small>總剩餘</small><b class="num"></b></div>
         </div>
         <div class="total-bar"><div id="total-fill"></div></div>
         <div id="run-next" class="run-next"></div>
       </div>
       <div id="run-summary" class="run-next hidden"></div>
       <div id="run-controls" class="run-controls">
-        <button id="run-back" class="ctl" aria-label="上一段"><svg viewBox="0 0 24 24" class="fill"><path d="M6 5h2v14H6zM9.5 12 19 5v14z"/></svg></button>
-        <button id="run-toggle" class="ctl main" aria-label="暫停"><svg viewBox="0 0 24 24" class="fill"><path id="toggle-path" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
-        <button id="run-fwd" class="ctl" aria-label="下一段"><svg viewBox="0 0 24 24" class="fill"><path d="M16 5h2v14h-2zM5 5l9.5 7L5 19z"/></svg></button>
+        <button id="run-back" class="ctl" aria-label="上一段"><svg aria-hidden="true" viewBox="0 0 24 24" class="fill"><path d="M6 5h2v14H6zM9.5 12 19 5v14z"/></svg></button>
+        <button id="run-toggle" class="ctl main" aria-label="暫停"><svg aria-hidden="true" viewBox="0 0 24 24" class="fill"><path id="toggle-path" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+        <button id="run-fwd" class="ctl" aria-label="下一段"><svg aria-hidden="true" viewBox="0 0 24 24" class="fill"><path d="M16 5h2v14h-2zM5 5l9.5 7L5 19z"/></svg></button>
       </div>
       <div id="run-done" class="run-done hidden">
         <button id="run-again" class="pill">再來一次</button>
-        <button id="run-finish" class="pill white">完成</button>
+        <button id="run-finish" class="pill solid">完成</button>
       </div>
     </div>
   </div>
 </div>
 
 <!-- 對話框 -->
-<div id="dialog" class="dialog hidden">
+<div id="dialog" class="dialog hidden" role="alertdialog" aria-modal="true" aria-labelledby="dlg-title">
   <div class="dialog-box">
     <h3 id="dlg-title"></h3>
     <p id="dlg-msg"></p>

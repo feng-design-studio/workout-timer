@@ -1,5 +1,5 @@
 // 離線快取：有網路用最新版，沒網路用快取
-const CACHE = 'workout-timer-v2';
+const CACHE = 'workout-timer-v3';
 const ASSETS = [
   './',
   'index.html',
